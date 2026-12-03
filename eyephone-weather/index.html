@@ -2,79 +2,119 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EyePhone weather</title>
 <meta name="description" content="An EyePhone whose eye shows the weather outside.">
 <style>
   @font-face{font-family:Switzer;src:url(fonts/switzer-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
   @font-face{font-family:Switzer;src:url(fonts/switzer-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#07060B;overflow:hidden}
+  html,body{height:100%;background:#000;overflow:hidden}
   body{font-family:Switzer,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;cursor:default}
 
-  /* the post: a 1:1 black square that fits the window */
-  .stage{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-  .sq{position:relative;width:min(100vw,100vh);height:min(100vw,100vh);background:#000;overflow:hidden;--u:calc(min(100vw,100vh)/100)}
+  /* 1:1 post on black. --p = one pixel of a 780px-wide phone screen */
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .sq{position:relative;width:min(100vw,100vh);height:min(100vw,100vh);overflow:hidden;--u:calc(min(100vw,100vh)/100);--p:calc(var(--u)*.0941)}
 
-  /* straight phone, only the top shows */
-  .phone{position:absolute;left:11%;top:13%;width:78%;height:150%;
-    border-radius:calc(var(--u)*15);padding:calc(var(--u)*1);
-    background:linear-gradient(90deg,#2B2533 0%,#8C8197 3%,#C9BFD3 5%,#5D5368 9%,#3A3343 50%,#5D5368 91%,#C9BFD3 95%,#8C8197 97%,#2B2533 100%);
-    box-shadow:0 0 0 calc(var(--u)*.15) #15121A,inset 0 calc(var(--u)*.25) calc(var(--u)*.3) rgba(255,255,255,.35)}
-  .btn{position:absolute;right:calc(var(--u)*-.8);top:calc(var(--u)*30);width:calc(var(--u)*.9);height:calc(var(--u)*13);border-radius:0 calc(var(--u)*.5) calc(var(--u)*.5) 0;
-    background:linear-gradient(90deg,#4A4152,#B8ACC4 45%,#6A5F75)}
-  .btn.l{right:auto;left:calc(var(--u)*-.8);top:calc(var(--u)*22);height:calc(var(--u)*7);border-radius:calc(var(--u)*.5) 0 0 calc(var(--u)*.5)}
-  .btn.l2{top:calc(var(--u)*32)}
-  .bezel{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*14);background:#000;padding:calc(var(--u)*1.3)}
-  .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*12.7);overflow:hidden;
-    --a:#F8BDF3;--b:#C25AE4;--c:#4C1CA2;--d:#0B0833;
-    background:radial-gradient(calc(var(--u)*150) calc(var(--u)*110) at 50% calc(var(--u)*-8),var(--a) 0,var(--b) calc(var(--u)*30),var(--c) calc(var(--u)*62),var(--d) calc(var(--u)*92))}
-  .scr::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%);pointer-events:none}
+  .phone{position:absolute;left:11%;top:12%;width:78%;height:150%;border-radius:calc(var(--u)*13.4);padding:calc(var(--u)*.9);
+    background:linear-gradient(90deg,#1C1C1F 0%,#6E6E73 2.5%,#C7C7CC 4.5%,#48484D 8%,#2C2C30 50%,#48484D 92%,#C7C7CC 95.5%,#6E6E73 97.5%,#1C1C1F 100%);
+    box-shadow:0 0 0 calc(var(--u)*.15) #0C0C0E,inset 0 calc(var(--u)*.25) calc(var(--u)*.3) rgba(255,255,255,.3)}
+  .btn{position:absolute;right:calc(var(--u)*-.7);top:calc(var(--u)*27);width:calc(var(--u)*.8);height:calc(var(--u)*11);border-radius:0 calc(var(--u)*.4) calc(var(--u)*.4) 0;background:linear-gradient(90deg,#3A3A3F,#A1A1A6 45%,#55555A)}
+  .btn.l{right:auto;left:calc(var(--u)*-.7);top:calc(var(--u)*16);height:calc(var(--u)*3.6);border-radius:calc(var(--u)*.4) 0 0 calc(var(--u)*.4)}
+  .btn.l2{top:calc(var(--u)*23);height:calc(var(--u)*7)}.btn.l3{top:calc(var(--u)*32);height:calc(var(--u)*7)}
+  .bezel{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*12.6);background:#000;padding:calc(var(--u)*1.4)}
+  .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*11.2);overflow:hidden;
+    --a:#E9A6EC;--b:#B654DC;--c:#4A1C8F;--d:#12082E;
+    background:radial-gradient(calc(var(--p)*1400) calc(var(--p)*1100) at 50% calc(var(--p)*-60),var(--a) 0,var(--b) calc(var(--p)*380),var(--c) calc(var(--p)*720),var(--d) calc(var(--p)*1000))}
 
-  /* status bar: time | island | icons, all on one line */
-  .bar{position:absolute;left:0;right:0;top:calc(var(--u)*2.6);height:calc(var(--u)*7);display:grid;grid-template-columns:1fr calc(var(--u)*27) 1fr;align-items:center}
-  .time{text-align:center;color:#fff;font-weight:600;font-size:calc(var(--u)*3.7);letter-spacing:-.01em;font-variant-numeric:tabular-nums;padding-left:calc(var(--u)*2)}
-  .stat{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.3);padding-right:calc(var(--u)*2)}
-  .bars{display:flex;align-items:flex-end;gap:calc(var(--u)*.4);height:calc(var(--u)*2.3)}
-  .bars i{display:block;width:calc(var(--u)*.65);background:#fff;border-radius:calc(var(--u)*.2)}
-  .bat{position:relative;width:calc(var(--u)*4.4);height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.65);background:#fff}
-  .bat::after{content:"";position:absolute;right:calc(var(--u)*-.5);top:calc(var(--u)*.65);width:calc(var(--u)*.3);height:calc(var(--u)*.8);border-radius:0 2px 2px 0;background:rgba(255,255,255,.55)}
+  .abs{position:absolute}
+  /* status bar, measured on a real 780px screen */
+  .time{left:calc(var(--p)*70);top:calc(var(--p)*36);width:calc(var(--p)*130);text-align:center;color:#fff;font-weight:600;font-size:calc(var(--p)*34);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .island{left:calc(var(--p)*262);top:calc(var(--p)*20);width:calc(var(--p)*256);height:calc(var(--p)*72);border-radius:99px;background:#000;cursor:pointer}
+  .island .eye{position:absolute;left:50%;top:50%;width:calc(var(--p)*104);height:calc(var(--p)*66);margin:calc(var(--p)*-33) 0 0 calc(var(--p)*-62);overflow:visible}
+  .cam{position:absolute;right:calc(var(--p)*20);top:50%;width:calc(var(--p)*22);height:calc(var(--p)*22);margin-top:calc(var(--p)*-11);border-radius:50%;background:radial-gradient(circle at 40% 40%,#1B2A4A 0,#0A0F1C 55%,#050608 100%);box-shadow:0 0 0 calc(var(--p)*2) #0B0B0D}
+  .stat{left:calc(var(--p)*558);top:calc(var(--p)*42);display:flex;align-items:center;gap:calc(var(--p)*14)}
+  .bars{display:flex;align-items:flex-end;gap:calc(var(--p)*4);height:calc(var(--p)*22)}
+  .bars i{display:block;width:calc(var(--p)*7);background:#fff;border-radius:calc(var(--p)*2)}
+  .wifi{width:calc(var(--p)*34);height:calc(var(--p)*24)}
+  .bat{position:relative;width:calc(var(--p)*50);height:calc(var(--p)*24);border-radius:calc(var(--p)*7);border:calc(var(--p)*2.2) solid rgba(255,255,255,.45);padding:calc(var(--p)*2)}
+  .bat i{display:block;height:100%;width:88%;border-radius:calc(var(--p)*4);background:#fff}
+  .bat::after{content:"";position:absolute;right:calc(var(--p)*-6);top:calc(var(--p)*6);width:calc(var(--p)*3);height:calc(var(--p)*8);border-radius:0 2px 2px 0;background:rgba(255,255,255,.45)}
 
-  .island{position:relative;height:calc(var(--u)*7);border-radius:99px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*2.4) 0 calc(var(--u)*1.8);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-  .island:active{transform:scale(.96)}
-  .eye{width:calc(var(--u)*8.8);height:calc(var(--u)*5.6);overflow:visible}
   .lid{transform-box:fill-box;transform-origin:center;transition:transform .085s ease-in}
   .shut .lid{transform:scaleY(.06)}
   .iris{transition:transform .14s ease-out}
 
-  .temp{color:#fff;font-weight:600;font-size:calc(var(--u)*3.3);letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:opacity .2s}
-  .where{position:absolute;left:0;right:0;top:calc(var(--u)*11.4);text-align:center;color:rgba(255,255,255,.78);font-weight:500;font-size:calc(var(--u)*2.4);letter-spacing:-.005em;transition:opacity .3s}
-  .where b{font-weight:600;color:#fff}
-  .hint{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.62);font-size:13px;font-weight:500;pointer-events:none;transition:opacity .6s}
+  /* home screen */
+  .ic{width:calc(var(--p)*120);height:calc(var(--p)*120);border-radius:calc(var(--p)*27);overflow:hidden;box-shadow:0 calc(var(--p)*4) calc(var(--p)*14) rgba(0,0,0,.18)}
+  .ic svg{display:block;width:100%;height:100%}
+  .lb{width:calc(var(--p)*180);text-align:center;color:#fff;font-weight:500;font-size:calc(var(--p)*24);letter-spacing:.005em;text-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .wg{border-radius:calc(var(--p)*44);overflow:hidden}
+  .notes{left:calc(var(--p)*52);top:calc(var(--p)*184);width:calc(var(--p)*316);height:calc(var(--p)*316);background:#1E1E20}
+  .notes .top{height:calc(var(--p)*98);background:#F4C20D;position:relative}
+  .notes .top svg{position:absolute;left:calc(var(--p)*32);top:calc(var(--p)*28);width:calc(var(--p)*50);height:calc(var(--p)*42)}
+  .notes h3{position:absolute;left:calc(var(--p)*33);top:calc(var(--p)*138);color:#fff;font-weight:600;font-size:calc(var(--p)*27)}
+  .notes p{position:absolute;left:calc(var(--p)*33);top:calc(var(--p)*184);color:#8E8E93;font-weight:500;font-size:calc(var(--p)*27)}
+  .wx{left:calc(var(--p)*415);top:calc(var(--p)*596);width:calc(var(--p)*316);height:calc(var(--p)*316);
+    background:linear-gradient(180deg,var(--wa,#1A2350) 0%,var(--wb,#0B1030) 100%);color:#fff;padding:calc(var(--p)*22) calc(var(--p)*32)}
+  .wx .city{font-weight:600;font-size:calc(var(--p)*27);display:flex;align-items:center;gap:calc(var(--p)*6)}
+  .wx .city svg{width:calc(var(--p)*20);height:calc(var(--p)*20)}
+  .wx .big{font-weight:500;font-size:calc(var(--p)*86);letter-spacing:-.04em;line-height:1;margin-top:calc(var(--p)*10)}
+  .wx .mini{width:calc(var(--p)*58);height:calc(var(--p)*37);margin-top:calc(var(--p)*26);overflow:visible;display:block}
+  .wx .cond{font-weight:600;font-size:calc(var(--p)*24);margin-top:calc(var(--p)*8)}
+  .wx .hl{font-weight:600;font-size:calc(var(--p)*24)}
+
+  .hint{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;pointer-events:none;transition:opacity .6s}
   .hint.off{opacity:0}
   @media (prefers-reduced-motion:reduce){.lid,.iris{transition:none}}
-  .island .eye{width:calc(var(--u)*11.6);height:calc(var(--u)*7.4)}
 </style>
 </head>
 <body>
 <div class="stage">
   <div class="sq">
     <div class="phone">
-      <span class="btn"></span><span class="btn l"></span><span class="btn l l2"></span>
+      <span class="btn"></span><span class="btn l"></span><span class="btn l l2"></span><span class="btn l l3"></span>
       <div class="bezel">
         <div class="scr" id="scr">
-          <div class="bar">
-            <div class="time" id="time">9:41</div>
-            <div class="island" id="island" role="button" aria-label="Weather" tabindex="0">
-              <svg class="eye" id="eye" viewBox="-60 -38 120 76" aria-hidden="true"></svg>
-              <span class="temp" id="temp">--°</span>
-            </div>
-            <div class="stat" aria-hidden="true">
-              <div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:78%"></i><i style="height:100%"></i></div>
-              <div class="bat"></div>
-            </div>
+          <div class="abs time" id="time">9:41</div>
+          <div class="abs island" id="island" role="button" aria-label="Weather eye" tabindex="0">
+            <svg class="eye" id="eye" viewBox="-60 -38 120 76" aria-hidden="true"></svg>
+            <span class="cam"></span>
           </div>
-          <div class="where" id="where">Looking outside…</div>
+          <div class="abs stat" aria-hidden="true">
+            <div class="bars"><i style="height:40%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:100%"></i></div>
+            <svg class="wifi" viewBox="0 0 34 24"><path d="M17 23l4.6-5.4a7 7 0 0 0-9.2 0z" fill="#fff"/><path d="M8.6 14a12 12 0 0 1 16.8 0l2.9-3.4a16.5 16.5 0 0 0-22.6 0z" fill="#fff"/><path d="M2.6 7a21 21 0 0 1 28.8 0L34 4A25 25 0 0 0 0 4z" fill="#fff"/></svg>
+            <div class="bat"><i></i></div>
+          </div>
+
+          <!-- row 1 -->
+          <div class="abs wg notes"><div class="top"><svg viewBox="0 0 50 42"><path d="M2 6a4 4 0 0 1 4-4h12l5 5h21a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#FFE07A"/><path d="M2 12h46v24a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#FFEBA6"/></svg></div><h3>Ideas</h3><p>12 notes</p></div>
+          <div class="abs lb" style="left:calc(var(--p)*120);top:calc(var(--p)*512)">Notes</div>
+
+          <div class="abs ic" style="left:calc(var(--p)*420);top:calc(var(--p)*184)"><svg viewBox="0 0 120 120" id="wxIcon"></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*390);top:calc(var(--p)*316)">Weather</div>
+          <div class="abs ic" style="left:calc(var(--p)*600);top:calc(var(--p)*184);background:#fff"><svg viewBox="0 0 120 120"><text x="60" y="34" text-anchor="middle" font-family="Switzer,system-ui" font-weight="600" font-size="22" fill="#F2463A" id="calDay">MON</text><text x="60" y="94" text-anchor="middle" font-family="Switzer,system-ui" font-weight="500" font-size="60" fill="#111" letter-spacing="-2" id="calNum">31</text></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*570);top:calc(var(--p)*316)">Calendar</div>
+
+          <!-- row 2 -->
+          <div class="abs ic" style="left:calc(var(--p)*420);top:calc(var(--p)*378)"><svg viewBox="0 0 120 120"><defs><linearGradient id="gMus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6A88"/><stop offset="1" stop-color="#F0294B"/></linearGradient></defs><rect width="120" height="120" fill="url(#gMus)"/><path d="M48 34l38-9v46" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M48 34v47" stroke="#fff" stroke-width="7"/><ellipse cx="38" cy="83" rx="11" ry="9" fill="#fff"/><ellipse cx="76" cy="73" rx="11" ry="9" fill="#fff"/></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*390);top:calc(var(--p)*510)">Music</div>
+          <div class="abs ic" style="left:calc(var(--p)*600);top:calc(var(--p)*378)"><svg viewBox="0 0 120 120"><defs><linearGradient id="gCam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5E5EA"/><stop offset="1" stop-color="#9C9CA3"/></linearGradient></defs><rect width="120" height="120" fill="url(#gCam)"/><path d="M22 44a8 8 0 0 1 8-8h12l6-8h24l6 8h12a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="#2C2C2E"/><circle cx="60" cy="61" r="17" fill="#3A3A3C" stroke="#8E8E93" stroke-width="3"/><circle cx="60" cy="61" r="9" fill="#1C1C1E"/><circle cx="87" cy="46" r="3" fill="#FFD60A"/></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*570);top:calc(var(--p)*510)">Camera</div>
+
+          <!-- row 3 -->
+          <div class="abs ic" style="left:calc(var(--p)*60);top:calc(var(--p)*596)"><svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#FBFBF8"/><rect width="120" height="30" fill="#F7CB2E"/><g stroke="#D7D7DC" stroke-width="2"><path d="M0 58H120M0 84H120"/></g><path d="M0 32H120" stroke="#C9C9CF" stroke-width="2" stroke-dasharray="2 3"/></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*30);top:calc(var(--p)*728)">Notes</div>
+          <div class="abs ic" style="left:calc(var(--p)*240);top:calc(var(--p)*596)"><svg viewBox="0 0 120 120"><defs><linearGradient id="gMail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FB4FF"/><stop offset="1" stop-color="#1468F0"/></linearGradient></defs><rect width="120" height="120" fill="url(#gMail)"/><rect x="22" y="36" width="76" height="50" rx="7" fill="#fff"/><path d="M24 40l36 26 36-26" fill="none" stroke="#9CC6FF" stroke-width="4" stroke-linejoin="round"/></svg></div>
+          <div class="abs lb" style="left:calc(var(--p)*210);top:calc(var(--p)*728)">Mail</div>
+
+          <div class="abs wg wx" id="wx">
+            <div class="city"><span id="wCity">Milano</span><svg viewBox="0 0 20 20"><path d="M18 2L2 9l7 2 2 7z" fill="#fff"/></svg></div>
+            <div class="big" id="wTemp">--°</div>
+            <svg class="mini" id="wEye" viewBox="-60 -38 120 76" aria-hidden="true"></svg>
+            <div class="cond" id="wCond">Looking outside…</div>
+            <div class="hl" id="wHL"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -163,13 +203,34 @@ let loopT;function loop(){clearTimeout(loopT);loopT=setTimeout(()=>{blink();loop
 addEventListener('pointermove',e=>{const r=island.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/3),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
   lookT=`translate(${(dx/d*8*k).toFixed(1)} ${(dy/d*4*k).toFixed(1)})`;const g=eye.querySelector('.iris');if(g)g.setAttribute('transform',lookT)},{passive:true});
 
-/* live weather */
+
+/* small things that follow the sky: widget, app icon, wallpaper */
+const ICON={
+ sun:`<defs><linearGradient id="iS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D9BFF"/><stop offset="1" stop-color="#1E63D6"/></linearGradient></defs><rect width="120" height="120" fill="url(#iS)"/><circle cx="60" cy="60" r="24" fill="#FFD43B"/>`,
+ cloud:`<defs><linearGradient id="iC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D9BFF"/><stop offset="1" stop-color="#1E63D6"/></linearGradient></defs><rect width="120" height="120" fill="url(#iC)"/><circle cx="78" cy="44" r="18" fill="#FFD43B"/><g fill="#fff"><circle cx="46" cy="70" r="16"/><circle cx="64" cy="60" r="20"/><circle cx="82" cy="72" r="14"/><rect x="30" y="70" width="66" height="16" rx="8"/></g>`,
+ rain:`<defs><linearGradient id="iR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E7698"/><stop offset="1" stop-color="#2E3D58"/></linearGradient></defs><rect width="120" height="120" fill="url(#iR)"/><g fill="#EEF3F9"><circle cx="46" cy="56" r="15"/><circle cx="64" cy="46" r="19"/><circle cx="82" cy="58" r="13"/><rect x="31" y="56" width="64" height="15" rx="7.5"/></g><g stroke="#8FD6FF" stroke-width="5" stroke-linecap="round"><path d="M44 82l-4 10M62 82l-4 10M80 82l-4 10"/></g>`,
+ snow:`<defs><linearGradient id="iN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DBBE0"/><stop offset="1" stop-color="#5D82B2"/></linearGradient></defs><rect width="120" height="120" fill="url(#iN)"/><g stroke="#fff" stroke-width="5" stroke-linecap="round" transform="translate(60 60)">${[0,60,120].map(r=>`<path d="M0 -26V26M-7 -19L0 -12 7 -19M-7 19L0 12 7 19" fill="none" transform="rotate(${r})"/>`).join('')}</g>`,
+ moon:`<defs><linearGradient id="iM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A86"/><stop offset="1" stop-color="#0B1236"/></linearGradient><mask id="iMm"><rect width="120" height="120" fill="#fff"/><circle cx="72" cy="50" r="22" fill="#000"/></mask></defs><rect width="120" height="120" fill="url(#iM)"/><circle cx="58" cy="60" r="26" fill="#F6EBC2" mask="url(#iMm)"/><circle cx="88" cy="30" r="2" fill="#fff"/><circle cx="96" cy="80" r="1.6" fill="#fff"/>`
+};
+const WIDGET={sun:['#2F7FE6','#1A4FB0'],cloud:['#5F7FA8','#34496A'],rain:['#44546E','#1E2838'],snow:['#7D97BA','#465C7E'],moon:['#1A2350','#0B1030']};
+
+function paintExtras(k,temp,hl,city,label){
+  const s=SKY[k];
+  $('wxIcon').innerHTML=ICON[s.p];
+  $('wx').style.setProperty('--wa',WIDGET[s.p][0]);$('wx').style.setProperty('--wb',WIDGET[s.p][1]);
+  $('wEye').innerHTML=`<path d="${A}" fill="#fff"/><g clip-path="url(#eyeClip)">${PUPIL[s.p]()}</g>`;
+  if(temp!=null)$('wTemp').textContent=temp;if(label!=null)$('wCond').textContent=label;if(hl!=null)$('wHL').textContent=hl;if(city)$('wCity').textContent=city;
+}
+const _draw=draw;draw=function(k){_draw(k);paintExtras(k)};
+
+/* live weather (Open-Meteo, no key) */
 let live=null,place='';
-function showLive(){if(!live)return;$('temp').textContent=Math.round(live.t)+'°';$('where').innerHTML=`<b></b> · ${SKY[skyFor(live.code,live.day)].label}`;$('where').querySelector('b').textContent=place;blink(skyFor(live.code,live.day))}
+function showLive(){if(!live)return;const k=skyFor(live.code,live.day);
+  paintExtras(k,Math.round(live.t)+'°','H:'+Math.round(live.hi)+'°  L:'+Math.round(live.lo)+'°',place,SKY[k].label);blink(k)}
 async function fetchWx(lat,lon,name){
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto`;
   const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
-  live={t:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day};place=name;showLive();
+  live={t:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day,hi:j.daily.temperature_2m_max[0],lo:j.daily.temperature_2m_min[0]};place=name;showLive();
 }
 async function cityName(lat,lon){
   try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}`);const j=await r.json();const a=j.address||{};return a.city||a.town||a.village||a.county||'Here'}catch(e){return 'Here'}
@@ -179,17 +240,20 @@ function start(){
   if(!navigator.geolocation)return fallback();
   navigator.geolocation.getCurrentPosition(async p=>{const {latitude:la,longitude:lo}=p.coords;try{await fetchWx(la.toFixed(3),lo.toFixed(3),await cityName(la,lo))}catch(e){fallback()}},fallback,{timeout:6000,maximumAge:600000});
 }
-/* no network (e.g. inside a preview): show every sky in turn */
-let demoOn=false,demoI=0;
-function demo(){demoOn=true;$('where').textContent='Preview · '+SKY[ORDER[0]].label;$('temp').textContent='18°';draw(ORDER[0]);setInterval(()=>{if(!demoOn)return;demoI=(demoI+1)%ORDER.length;const k=ORDER[demoI];$('where').textContent='Preview · '+SKY[k].label;blink(k)},3200)}
 
-/* tap: step through every sky, then go back to the real one */
-let tapI=-1,backT;const TEMPS={clear_d:24,cloudy:14,rain:11,snow:-2,clear_n:9};
-addEventListener('pointerdown',()=>{$('hint').classList.add('off');tapI=(tapI+1)%ORDER.length;const k=ORDER[tapI];
-  $('where').textContent='Preview · '+SKY[k].label;$('temp').textContent=TEMPS[k]+'°';blink(k);
+/* preview data: used when there is no network, and on tap */
+const SAMPLE={clear_d:[24,'H:27°  L:16°'],cloudy:[14,'H:16°  L:9°'],rain:[11,'H:13°  L:8°'],snow:[-2,'H:1°  L:-5°'],clear_n:[9,'H:15°  L:6°']};
+function preview(k){paintExtras(k,SAMPLE[k][0]+'°',SAMPLE[k][1],live?place:'Milano','Preview · '+SKY[k].label);blink(k)}
+let demoOn=false,demoI=0,demoT;
+function demo(){demoOn=true;preview(ORDER[0]);clearInterval(demoT);demoT=setInterval(()=>{if(!demoOn)return;demoI=(demoI+1)%ORDER.length;preview(ORDER[demoI])},3200)}
+
+let tapI=-1,backT;
+addEventListener('pointerdown',()=>{$('hint').classList.add('off');tapI=(tapI+1)%ORDER.length;const k=ORDER[tapI];preview(k);
   clearTimeout(backT);const wasDemo=demoOn||!live;demoOn=false;backT=setTimeout(()=>{tapI=-1;if(live)showLive();else if(wasDemo){demoOn=true;demoI=ORDER.indexOf(k)}},6000)});
 
-function tick(){const d=new Date();$('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+/* real time and date */
+function tick(){const d=new Date();$('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+  $('calDay').textContent=d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();$('calNum').textContent=d.getDate()}
 tick();setInterval(tick,10000);
 draw(new Date().getHours()>=7&&new Date().getHours()<19?'clear_d':'clear_n');loop();
 setInterval(()=>{if(live&&tapI<0)start()},15*60*1000);
