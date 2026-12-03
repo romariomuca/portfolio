@@ -87,32 +87,55 @@
 const $=id=>document.getElementById(id);
 const A='M-54 0 Q0 -42 54 0 Q0 42 -54 0Z';
 
-/* ── little weather pieces, drawn inside the eye ── */
-const cloud=(x,y,s,c,drift=0,dur=9)=>`<g transform="translate(${x} ${y}) scale(${s})"><g>
-  <circle cx="-10" cy="2" r="8" fill="${c}"/><circle cx="0" cy="-4" r="11" fill="${c}"/><circle cx="11" cy="1" r="9" fill="${c}"/><rect x="-18" y="2" width="38" height="9" rx="4.5" fill="${c}"/>
-  ${drift?`<animateTransform attributeName="transform" type="translate" values="${-drift} 0;${drift} 0;${-drift} 0" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>`:''}</g></g>`;
-const sun=(x,y,r)=>`<g transform="translate(${x} ${y})"><g>${Array.from({length:12},(_,i)=>`<rect x="-1.6" y="${-r-9}" width="3.2" height="6" rx="1.6" fill="#FFD25A" transform="rotate(${i*30})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/></g>
-  <circle r="${r}" fill="#FFC83D"/><circle r="${r}" fill="none" stroke="#FFE7A0" stroke-width="2" opacity=".6"/></g>`;
-const moon=(x,y,r,sky)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#F5F1E3"/><circle cx="${r*.42}" cy="${-r*.22}" r="${r*.86}" fill="${sky}"/></g>`;
-const stars=()=>[[-38,-12,1.4,0],[-26,10,1,1.1],[30,-14,1.6,.5],[40,8,1.1,1.6],[18,16,.9,2.2],[-12,-20,1,.8]].map(([x,y,r,d])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="2.6s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('');
-const drops=(c)=>Array.from({length:9},(_,i)=>{const x=-30+i*7.5,d=(i*.17)%1;return `<line x1="${x}" y1="0" x2="${x-2}" y2="6" stroke="${c}" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 -2;-4 26" dur=".8s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".8s" begin="${d}s" repeatCount="indefinite"/></line>`}).join('');
-const flakes=()=>Array.from({length:10},(_,i)=>{const x=-34+i*7.5,d=(i*.37)%2.4;return `<circle cx="${x}" cy="0" r="${1.4+(i%3)*.5}" fill="#fff"><animateTransform attributeName="transform" type="translate" values="0 -4;3 14;-2 32" dur="2.4s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="${d}s" repeatCount="indefinite"/></circle>`}).join('');
-const bolt=`<path d="M2 -2 L-6 12 L0 12 L-4 24 L8 8 L2 8 L6 -2Z" fill="#FFD84A"><animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes="0;.6;.64;.7;.74;.8;1" dur="2.8s" repeatCount="indefinite"/></path>`;
-const fog=(c)=>[-14,-4,6,16].map((y,i)=>`<rect x="-60" y="${y}" width="120" height="4" rx="2" fill="${c}" opacity=".85"><animateTransform attributeName="transform" type="translate" values="${i%2?-8:8} 0;${i%2?8:-8} 0;${i%2?-8:8} 0" dur="7s" repeatCount="indefinite"/></rect>`).join('');
+/* ── the pupil IS the weather: five hand-tuned irises ── */
+const fibers=(c,o)=>Array.from({length:28},(_,i)=>`<line x1="0" y1="-9.5" x2="0" y2="-20" stroke="${c}" stroke-width=".7" opacity="${o*(.5+(i%3)*.25)}" transform="rotate(${i*360/28+((i*37)%7)})"/>`).join('');
+const shine=`<ellipse cx="12.5" cy="-11" rx="2.6" ry="1.9" fill="#fff" opacity=".9" transform="rotate(-35 12.5 -11)"/><circle cx="-12.5" cy="10.5" r="1" fill="#fff" opacity=".5"/>`;
+const iris=(id,stops,limb,fib,inner)=>`<defs><radialGradient id="${id}" cx="45%" cy="40%" r="62%">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>
+  <clipPath id="${id}c"><circle r="20.6"/></clipPath></defs>
+  <circle r="21" fill="url(#${id})"/><g clip-path="url(#${id}c)">${fibers(fib,.35)}${inner}</g>
+  <circle r="20.4" fill="none" stroke="${limb}" stroke-width="2.4" opacity=".85"/>`;
+const cloudShape=(c)=>`<circle cx="-6" cy="2" r="5.4" fill="${c}"/><circle cx="0.5" cy="-2.6" r="7" fill="${c}"/><circle cx="6.6" cy="1.6" r="5.2" fill="${c}"/><rect x="-11.4" y="1" width="23" height="6.6" rx="3.3" fill="${c}"/>`;
+const drop=`M0 -2.8 C1.5 -.6 2.1 .8 2.1 1.7 A2.1 2.1 0 1 1 -2.1 1.7 C-2.1 .8 -1.5 -.6 0 -2.8Z`;
 
-/* each sky: what the eye shows, plus the wallpaper behind it */
-const SKY={
- clear_d:  {label:'Clear',        sky:'#6EC3FF', wall:['#BFE6FF','#5DB2F2','#2468C9','#0B2A66'], draw:()=>sun(0,0,13)},
- clear_n:  {label:'Clear night',  sky:'#0E1B3D', line:'#fff', wall:['#5A4FB8','#2B2A7E','#121448','#05061E'], draw:s=>stars()+moon(0,0,15,s)},
- partly_d: {label:'Partly cloudy',sky:'#7CC6F6', wall:['#CDE9FB','#73B6E6','#3373C2','#0E2D63'], draw:()=>sun(-12,-4,11)+cloud(8,8,1,'#fff',6)},
- partly_n: {label:'Partly cloudy',sky:'#13234A', line:'#fff', wall:['#4E4AA8','#28296F','#111543','#05061E'], draw:s=>stars()+moon(-12,-4,12,s)+cloud(9,8,1,'#C9D2E6',6)},
- cloudy:   {label:'Cloudy',       sky:'#9AA8BA', wall:['#D9DEE6','#9AA6B8','#5C6A80','#262E3D'], draw:()=>cloud(-14,-4,.95,'#E9EDF3',5,11)+cloud(12,6,1.1,'#fff',6,9)},
- fog:      {label:'Fog',          sky:'#B9C1CB', wall:['#E6E8EC','#BCC3CC','#828C99','#3A414C'], draw:()=>fog('#EEF1F4')},
- rain:     {label:'Rain',         sky:'#61718A', wall:['#B4BFCF','#71819A','#3D4A61','#151B27'], draw:()=>drops('#BFE0FF')+cloud(0,-10,1.15,'#D4DBE6',4,8)},
- snow:     {label:'Snow',         sky:'#7F94B2', wall:['#EEF3FA','#B7C6DA','#7487A3','#2C3A50'], draw:()=>flakes()+cloud(0,-12,1.1,'#fff',4,9)},
- storm:    {label:'Thunderstorm', sky:'#353D52', line:'#fff', wall:['#7C7F9E','#4A4E6A','#262A3C','#0B0D16'], draw:()=>bolt+cloud(0,-10,1.15,'#8E97AB',3,7)}
+const PUPIL={
+ sun:()=>iris('gSun',[[0,'#D8F1FF'],[.45,'#5DB4F2'],[1,'#1A5CB8']],'#0E3E86','#ffffff',
+   `<circle r="13.5" fill="#FFD86B" opacity=".28"><animate attributeName="r" values="12.5;14.5;12.5" dur="3.2s" repeatCount="indefinite"/></circle>
+    <g>${Array.from({length:12},(_,i)=>`<path d="M0 -15.2 L1.5 -10.2 L-1.5 -10.2Z" fill="#FFC53A" transform="rotate(${i*30})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="30s" repeatCount="indefinite"/></g>
+    <defs><radialGradient id="gCore" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".55" stop-color="#FFC43A"/><stop offset="1" stop-color="#FF8A1F"/></radialGradient></defs>
+    <circle r="8.6" fill="url(#gCore)"/>`)+shine,
+ moon:()=>iris('gMoon',[[0,'#34449A'],[.55,'#16205A'],[1,'#070B26']],'#03051A','#9FB0FF',
+   [[-13,-6,1.1,0],[12,-12,.9,.9],[14,9,1.2,1.7],[-10,12,.8,2.3],[3,15,.7,1.2]].map(([x,y,r,d])=>`<path d="M${x} ${y-r*2.2} L${x+r*.55} ${y-r*.55} L${x+r*2.2} ${y} L${x+r*.55} ${y+r*.55} L${x} ${y+r*2.2} L${x-r*.55} ${y+r*.55} L${x-r*2.2} ${y} L${x-r*.55} ${y-r*.55}Z" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="2.8s" begin="${d}s" repeatCount="indefinite"/></path>`).join('')+
+   `<defs><radialGradient id="gLuna" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFBEA"/><stop offset="1" stop-color="#E9DDB4"/></radialGradient>
+    <mask id="mLuna"><circle r="10" fill="#fff"/><circle cx="5.2" cy="-3.4" r="8.6" fill="#000"/></mask></defs>
+    <g><g mask="url(#mLuna)"><circle r="10" fill="#F6E7A8" opacity=".35" transform="scale(1.25)"/><circle r="10" fill="url(#gLuna)"/><circle cx="-6" cy="2" r="1.4" fill="#D9CB9C"/><circle cx="-3.4" cy="6.4" r="1" fill="#D9CB9C"/><circle cx="-7.4" cy="-3" r=".8" fill="#D9CB9C"/></g>
+    <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>`)+shine,
+ cloud:()=>iris('gCloud',[[0,'#F1F6FC'],[.5,'#A9BED6'],[1,'#5E7695']],'#3D5373','#ffffff',
+   `<g><g transform="translate(0 2.4)" opacity=".45">${cloudShape('#4F6685')}</g>${cloudShape('#FFFFFF')}<circle cx="0.5" cy="-2.6" r="7" fill="url(#gPuff)"/>
+    <defs><radialGradient id="gPuff" cx="40%" cy="30%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#DDE6F1" stop-opacity=".9"/></radialGradient></defs>
+    <animateTransform attributeName="transform" type="translate" values="-2.2 0;2.2 0;-2.2 0" dur="7s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></g>`)+shine,
+ rain:()=>iris('gRain',[[0,'#B9C9DB'],[.5,'#647A98'],[1,'#26344B']],'#16202F','#DCE8F7',
+   [[-6,0],[0,.35],[6,.7],[-3,1.05],[3,1.4]].map(([x,d])=>`<path d="${drop}" fill="#8FD6FF" transform="translate(${x} 6)"><animateTransform attributeName="transform" type="translate" values="${x} 4;${x-1.5} 19" dur="1.1s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.75;1" dur="1.1s" begin="${d}s" repeatCount="indefinite"/></path>`).join('')+
+   `<g transform="translate(0 -5) scale(.9)"><g transform="translate(0 2.2)" opacity=".5">${cloudShape('#1B2638')}</g>${cloudShape('#F2F6FB')}</g>`)+shine,
+ snow:()=>iris('gSnow',[[0,'#FFFFFF'],[.5,'#BFD9F2'],[1,'#5F88B4']],'#3B6290','#ffffff',
+   [[-13,0,.9,0],[12,0,.7,1],[-6,0,.6,1.8],[8,0,.8,2.6]].map(([x,_,r,d])=>`<circle cx="${x}" cy="-18" r="${r}" fill="#fff"><animateTransform attributeName="transform" type="translate" values="0 0;1.5 18;-1 36" dur="3.4s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('')+
+   `<g><g stroke="#2F5C8F" stroke-width="2.6" stroke-linecap="round" opacity=".35" transform="translate(.5 .8)">${Array.from({length:6},(_,i)=>`<path d="M0 0V-10.5M0 -6.2L-3 -9M0 -6.2L3 -9M0 -3L-2 -4.8M0 -3L2 -4.8" transform="rotate(${i*60})"/>`).join('')}</g>
+    <g stroke="#fff" stroke-width="1.9" stroke-linecap="round" fill="none">${Array.from({length:6},(_,i)=>`<path d="M0 0V-10.5M0 -6.2L-3 -9M0 -6.2L3 -9M0 -3L-2 -4.8M0 -3L2 -4.8" transform="rotate(${i*60})"/>`).join('')}</g>
+    <circle r="2" fill="#fff"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/></g>`)+shine
 };
-const ORDER=['clear_d','partly_d','cloudy','fog','rain','snow','storm','partly_n','clear_n'];
+
+/* each condition: label, which pupil, and the wallpaper behind */
+const SKY={
+ clear_d:  {label:'Clear',        p:'sun',   wall:['#BFE6FF','#5DB2F2','#2468C9','#0B2A66']},
+ clear_n:  {label:'Clear night',  p:'moon',  wall:['#5A4FB8','#2B2A7E','#121448','#05061E']},
+ partly_d: {label:'Partly cloudy',p:'cloud', wall:['#CDE9FB','#73B6E6','#3373C2','#0E2D63']},
+ partly_n: {label:'Partly cloudy',p:'moon',  wall:['#4E4AA8','#28296F','#111543','#05061E']},
+ cloudy:   {label:'Cloudy',       p:'cloud', wall:['#D9DEE6','#9AA6B8','#5C6A80','#262E3D']},
+ fog:      {label:'Fog',          p:'cloud', wall:['#E6E8EC','#BCC3CC','#828C99','#3A414C']},
+ rain:     {label:'Rain',         p:'rain',  wall:['#B4BFCF','#71819A','#3D4A61','#151B27']},
+ storm:    {label:'Thunderstorm', p:'rain',  wall:['#7C7F9E','#4A4E6A','#262A3C','#0B0D16']},
+ snow:     {label:'Snow',         p:'snow',  wall:['#EEF3FA','#B7C6DA','#7487A3','#2C3A50']}
+};
+const ORDER=['clear_d','cloudy','rain','snow','clear_n'];
 
 /* WMO weather code (Open-Meteo) → sky */
 function skyFor(code,day){
@@ -129,7 +152,8 @@ let cur='clear_n',lookT='translate(0 0)';
 const eye=$('eye'),island=$('island'),scr=$('scr');
 function draw(k){
   cur=k;const s=SKY[k];
-  eye.innerHTML=`<defs><clipPath id="eyeClip"><path d="${A}"/></clipPath></defs><g class="lid"><path d="${A}" fill="${s.sky}"/><g clip-path="url(#eyeClip)"><g class="iris" transform="${lookT}">${s.draw(s.sky)}</g></g><path d="${A}" fill="none" stroke="${s.line||'#fff'}" stroke-width="${s.line?4:0}" stroke-linejoin="round"/></g>`;
+  eye.innerHTML=`<defs><clipPath id="eyeClip"><path d="${A}"/></clipPath><linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9DEE7"/><stop offset=".38" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F2F4F8"/></linearGradient></defs>
+   <g class="lid"><path d="${A}" fill="url(#gWhite)"/><g clip-path="url(#eyeClip)"><g class="iris" transform="${lookT}">${PUPIL[s.p]()}</g><path d="M-54 0 Q0 -42 54 0 Q0 -30 -54 0Z" fill="#000" opacity=".10"/></g></g>`;
   const w=s.wall;['--a','--b','--c','--d'].forEach((v,i)=>scr.style.setProperty(v,w[i]));
 }
 function blink(next){island.classList.add('shut');setTimeout(()=>{if(next)draw(next);island.classList.remove('shut')},100)}
@@ -160,7 +184,7 @@ let demoOn=false,demoI=0;
 function demo(){demoOn=true;$('where').textContent='Preview · '+SKY[ORDER[0]].label;$('temp').textContent='18°';draw(ORDER[0]);setInterval(()=>{if(!demoOn)return;demoI=(demoI+1)%ORDER.length;const k=ORDER[demoI];$('where').textContent='Preview · '+SKY[k].label;blink(k)},3200)}
 
 /* tap: step through every sky, then go back to the real one */
-let tapI=-1,backT;const TEMPS={clear_d:24,partly_d:19,cloudy:14,fog:8,rain:11,snow:-2,storm:16,partly_n:12,clear_n:9};
+let tapI=-1,backT;const TEMPS={clear_d:24,cloudy:14,rain:11,snow:-2,clear_n:9};
 addEventListener('pointerdown',()=>{$('hint').classList.add('off');tapI=(tapI+1)%ORDER.length;const k=ORDER[tapI];
   $('where').textContent='Preview · '+SKY[k].label;$('temp').textContent=TEMPS[k]+'°';blink(k);
   clearTimeout(backT);const wasDemo=demoOn||!live;demoOn=false;backT=setTimeout(()=>{tapI=-1;if(live)showLive();else if(wasDemo){demoOn=true;demoI=ORDER.indexOf(k)}},6000)});
