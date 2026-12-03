@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EyePhone weather</title>
+<meta name="description" content="An EyePhone whose eye shows the weather outside.">
+<style>
+  @font-face{font-family:Switzer;src:url(fonts/switzer-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+  @font-face{font-family:Switzer;src:url(fonts/switzer-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#07060B;overflow:hidden}
+  body{font-family:Switzer,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;cursor:default}
+
+  /* the post: a 1:1 black square that fits the window */
+  .stage{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+  .sq{position:relative;width:min(100vw,100vh);height:min(100vw,100vh);background:#000;overflow:hidden;--u:calc(min(100vw,100vh)/100)}
+
+  /* straight phone, only the top shows */
+  .phone{position:absolute;left:11%;top:13%;width:78%;height:150%;
+    border-radius:calc(var(--u)*15);padding:calc(var(--u)*1);
+    background:linear-gradient(90deg,#2B2533 0%,#8C8197 3%,#C9BFD3 5%,#5D5368 9%,#3A3343 50%,#5D5368 91%,#C9BFD3 95%,#8C8197 97%,#2B2533 100%);
+    box-shadow:0 0 0 calc(var(--u)*.15) #15121A,inset 0 calc(var(--u)*.25) calc(var(--u)*.3) rgba(255,255,255,.35)}
+  .btn{position:absolute;right:calc(var(--u)*-.8);top:calc(var(--u)*30);width:calc(var(--u)*.9);height:calc(var(--u)*13);border-radius:0 calc(var(--u)*.5) calc(var(--u)*.5) 0;
+    background:linear-gradient(90deg,#4A4152,#B8ACC4 45%,#6A5F75)}
+  .btn.l{right:auto;left:calc(var(--u)*-.8);top:calc(var(--u)*22);height:calc(var(--u)*7);border-radius:calc(var(--u)*.5) 0 0 calc(var(--u)*.5)}
+  .btn.l2{top:calc(var(--u)*32)}
+  .bezel{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*14);background:#000;padding:calc(var(--u)*1.3)}
+  .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*12.7);overflow:hidden;
+    --a:#F8BDF3;--b:#C25AE4;--c:#4C1CA2;--d:#0B0833;
+    background:radial-gradient(calc(var(--u)*150) calc(var(--u)*110) at 50% calc(var(--u)*-8),var(--a) 0,var(--b) calc(var(--u)*30),var(--c) calc(var(--u)*62),var(--d) calc(var(--u)*92))}
+  .scr::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%);pointer-events:none}
+
+  /* status bar: time | island | icons, all on one line */
+  .bar{position:absolute;left:0;right:0;top:calc(var(--u)*2.6);height:calc(var(--u)*7);display:grid;grid-template-columns:1fr calc(var(--u)*27) 1fr;align-items:center}
+  .time{text-align:center;color:#fff;font-weight:600;font-size:calc(var(--u)*3.7);letter-spacing:-.01em;font-variant-numeric:tabular-nums;padding-left:calc(var(--u)*2)}
+  .stat{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.3);padding-right:calc(var(--u)*2)}
+  .bars{display:flex;align-items:flex-end;gap:calc(var(--u)*.4);height:calc(var(--u)*2.3)}
+  .bars i{display:block;width:calc(var(--u)*.65);background:#fff;border-radius:calc(var(--u)*.2)}
+  .bat{position:relative;width:calc(var(--u)*4.4);height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.65);background:#fff}
+  .bat::after{content:"";position:absolute;right:calc(var(--u)*-.5);top:calc(var(--u)*.65);width:calc(var(--u)*.3);height:calc(var(--u)*.8);border-radius:0 2px 2px 0;background:rgba(255,255,255,.55)}
+
+  .island{position:relative;height:calc(var(--u)*7);border-radius:99px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*2.4) 0 calc(var(--u)*1.8);cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+  .island:active{transform:scale(.96)}
+  .eye{width:calc(var(--u)*8.8);height:calc(var(--u)*5.6);overflow:visible}
+  .lid{transform-box:fill-box;transform-origin:center;transition:transform .085s ease-in}
+  .shut .lid{transform:scaleY(.06)}
+  .iris{transition:transform .14s ease-out}
+
+  .temp{color:#fff;font-weight:600;font-size:calc(var(--u)*3.3);letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:opacity .2s}
+  .where{position:absolute;left:0;right:0;top:calc(var(--u)*11.4);text-align:center;color:rgba(255,255,255,.78);font-weight:500;font-size:calc(var(--u)*2.4);letter-spacing:-.005em;transition:opacity .3s}
+  .where b{font-weight:600;color:#fff}
+  .hint{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.62);font-size:13px;font-weight:500;pointer-events:none;transition:opacity .6s}
+  .hint.off{opacity:0}
+  @media (prefers-reduced-motion:reduce){.lid,.iris{transition:none}}
+  .island .eye{width:calc(var(--u)*11.6);height:calc(var(--u)*7.4)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="sq">
+    <div class="phone">
+      <span class="btn"></span><span class="btn l"></span><span class="btn l l2"></span>
+      <div class="bezel">
+        <div class="scr" id="scr">
+          <div class="bar">
+            <div class="time" id="time">9:41</div>
+            <div class="island" id="island" role="button" aria-label="Weather" tabindex="0">
+              <svg class="eye" id="eye" viewBox="-60 -38 120 76" aria-hidden="true"></svg>
+              <span class="temp" id="temp">--°</span>
+            </div>
+            <div class="stat" aria-hidden="true">
+              <div class="bars"><i style="height:35%"></i><i style="height:55%"></i><i style="height:78%"></i><i style="height:100%"></i></div>
+              <div class="bat"></div>
+            </div>
+          </div>
+          <div class="where" id="where">Looking outside…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="hint" id="hint">Tap to preview every sky</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const A='M-54 0 Q0 -42 54 0 Q0 42 -54 0Z';
+
+/* ── little weather pieces, drawn inside the eye ── */
+const cloud=(x,y,s,c,drift=0,dur=9)=>`<g transform="translate(${x} ${y}) scale(${s})"><g>
+  <circle cx="-10" cy="2" r="8" fill="${c}"/><circle cx="0" cy="-4" r="11" fill="${c}"/><circle cx="11" cy="1" r="9" fill="${c}"/><rect x="-18" y="2" width="38" height="9" rx="4.5" fill="${c}"/>
+  ${drift?`<animateTransform attributeName="transform" type="translate" values="${-drift} 0;${drift} 0;${-drift} 0" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>`:''}</g></g>`;
+const sun=(x,y,r)=>`<g transform="translate(${x} ${y})"><g>${Array.from({length:12},(_,i)=>`<rect x="-1.6" y="${-r-9}" width="3.2" height="6" rx="1.6" fill="#FFD25A" transform="rotate(${i*30})"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="24s" repeatCount="indefinite"/></g>
+  <circle r="${r}" fill="#FFC83D"/><circle r="${r}" fill="none" stroke="#FFE7A0" stroke-width="2" opacity=".6"/></g>`;
+const moon=(x,y,r,sky)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#F5F1E3"/><circle cx="${r*.42}" cy="${-r*.22}" r="${r*.86}" fill="${sky}"/></g>`;
+const stars=()=>[[-38,-12,1.4,0],[-26,10,1,1.1],[30,-14,1.6,.5],[40,8,1.1,1.6],[18,16,.9,2.2],[-12,-20,1,.8]].map(([x,y,r,d])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="2.6s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('');
+const drops=(c)=>Array.from({length:9},(_,i)=>{const x=-30+i*7.5,d=(i*.17)%1;return `<line x1="${x}" y1="0" x2="${x-2}" y2="6" stroke="${c}" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 -2;-4 26" dur=".8s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".8s" begin="${d}s" repeatCount="indefinite"/></line>`}).join('');
+const flakes=()=>Array.from({length:10},(_,i)=>{const x=-34+i*7.5,d=(i*.37)%2.4;return `<circle cx="${x}" cy="0" r="${1.4+(i%3)*.5}" fill="#fff"><animateTransform attributeName="transform" type="translate" values="0 -4;3 14;-2 32" dur="2.4s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="${d}s" repeatCount="indefinite"/></circle>`}).join('');
+const bolt=`<path d="M2 -2 L-6 12 L0 12 L-4 24 L8 8 L2 8 L6 -2Z" fill="#FFD84A"><animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes="0;.6;.64;.7;.74;.8;1" dur="2.8s" repeatCount="indefinite"/></path>`;
+const fog=(c)=>[-14,-4,6,16].map((y,i)=>`<rect x="-60" y="${y}" width="120" height="4" rx="2" fill="${c}" opacity=".85"><animateTransform attributeName="transform" type="translate" values="${i%2?-8:8} 0;${i%2?8:-8} 0;${i%2?-8:8} 0" dur="7s" repeatCount="indefinite"/></rect>`).join('');
+
+/* each sky: what the eye shows, plus the wallpaper behind it */
+const SKY={
+ clear_d:  {label:'Clear',        sky:'#6EC3FF', wall:['#BFE6FF','#5DB2F2','#2468C9','#0B2A66'], draw:()=>sun(0,0,13)},
+ clear_n:  {label:'Clear night',  sky:'#0E1B3D', line:'#fff', wall:['#5A4FB8','#2B2A7E','#121448','#05061E'], draw:s=>stars()+moon(0,0,15,s)},
+ partly_d: {label:'Partly cloudy',sky:'#7CC6F6', wall:['#CDE9FB','#73B6E6','#3373C2','#0E2D63'], draw:()=>sun(-12,-4,11)+cloud(8,8,1,'#fff',6)},
+ partly_n: {label:'Partly cloudy',sky:'#13234A', line:'#fff', wall:['#4E4AA8','#28296F','#111543','#05061E'], draw:s=>stars()+moon(-12,-4,12,s)+cloud(9,8,1,'#C9D2E6',6)},
+ cloudy:   {label:'Cloudy',       sky:'#9AA8BA', wall:['#D9DEE6','#9AA6B8','#5C6A80','#262E3D'], draw:()=>cloud(-14,-4,.95,'#E9EDF3',5,11)+cloud(12,6,1.1,'#fff',6,9)},
+ fog:      {label:'Fog',          sky:'#B9C1CB', wall:['#E6E8EC','#BCC3CC','#828C99','#3A414C'], draw:()=>fog('#EEF1F4')},
+ rain:     {label:'Rain',         sky:'#61718A', wall:['#B4BFCF','#71819A','#3D4A61','#151B27'], draw:()=>drops('#BFE0FF')+cloud(0,-10,1.15,'#D4DBE6',4,8)},
+ snow:     {label:'Snow',         sky:'#7F94B2', wall:['#EEF3FA','#B7C6DA','#7487A3','#2C3A50'], draw:()=>flakes()+cloud(0,-12,1.1,'#fff',4,9)},
+ storm:    {label:'Thunderstorm', sky:'#353D52', line:'#fff', wall:['#7C7F9E','#4A4E6A','#262A3C','#0B0D16'], draw:()=>bolt+cloud(0,-10,1.15,'#8E97AB',3,7)}
+};
+const ORDER=['clear_d','partly_d','cloudy','fog','rain','snow','storm','partly_n','clear_n'];
+
+/* WMO weather code (Open-Meteo) → sky */
+function skyFor(code,day){
+  if(code===0)return day?'clear_d':'clear_n';
+  if(code===1||code===2)return day?'partly_d':'partly_n';
+  if(code===3)return 'cloudy';
+  if(code===45||code===48)return 'fog';
+  if((code>=71&&code<=77)||code===85||code===86)return 'snow';
+  if(code>=95)return 'storm';
+  return 'rain';
+}
+
+let cur='clear_n',lookT='translate(0 0)';
+const eye=$('eye'),island=$('island'),scr=$('scr');
+function draw(k){
+  cur=k;const s=SKY[k];
+  eye.innerHTML=`<defs><clipPath id="eyeClip"><path d="${A}"/></clipPath></defs><g class="lid"><path d="${A}" fill="${s.sky}"/><g clip-path="url(#eyeClip)"><g class="iris" transform="${lookT}">${s.draw(s.sky)}</g></g><path d="${A}" fill="none" stroke="${s.line||'#fff'}" stroke-width="${s.line?4:0}" stroke-linejoin="round"/></g>`;
+  const w=s.wall;['--a','--b','--c','--d'].forEach((v,i)=>scr.style.setProperty(v,w[i]));
+}
+function blink(next){island.classList.add('shut');setTimeout(()=>{if(next)draw(next);island.classList.remove('shut')},100)}
+let loopT;function loop(){clearTimeout(loopT);loopT=setTimeout(()=>{blink();loop()},3000+Math.random()*2500)}
+
+/* the eye still looks at you, gently */
+addEventListener('pointermove',e=>{const r=island.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/3),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
+  lookT=`translate(${(dx/d*8*k).toFixed(1)} ${(dy/d*4*k).toFixed(1)})`;const g=eye.querySelector('.iris');if(g)g.setAttribute('transform',lookT)},{passive:true});
+
+/* live weather */
+let live=null,place='';
+function showLive(){if(!live)return;$('temp').textContent=Math.round(live.t)+'°';$('where').innerHTML=`<b></b> · ${SKY[skyFor(live.code,live.day)].label}`;$('where').querySelector('b').textContent=place;blink(skyFor(live.code,live.day))}
+async function fetchWx(lat,lon,name){
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&timezone=auto`;
+  const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
+  live={t:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day};place=name;showLive();
+}
+async function cityName(lat,lon){
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat}&lon=${lon}`);const j=await r.json();const a=j.address||{};return a.city||a.town||a.village||a.county||'Here'}catch(e){return 'Here'}
+}
+function start(){
+  const fallback=()=>fetchWx(45.4642,9.19,'Milano').catch(demo);
+  if(!navigator.geolocation)return fallback();
+  navigator.geolocation.getCurrentPosition(async p=>{const {latitude:la,longitude:lo}=p.coords;try{await fetchWx(la.toFixed(3),lo.toFixed(3),await cityName(la,lo))}catch(e){fallback()}},fallback,{timeout:6000,maximumAge:600000});
+}
+/* no network (e.g. inside a preview): show every sky in turn */
+let demoOn=false,demoI=0;
+function demo(){demoOn=true;$('where').textContent='Preview · '+SKY[ORDER[0]].label;$('temp').textContent='18°';draw(ORDER[0]);setInterval(()=>{if(!demoOn)return;demoI=(demoI+1)%ORDER.length;const k=ORDER[demoI];$('where').textContent='Preview · '+SKY[k].label;blink(k)},3200)}
+
+/* tap: step through every sky, then go back to the real one */
+let tapI=-1,backT;const TEMPS={clear_d:24,partly_d:19,cloudy:14,fog:8,rain:11,snow:-2,storm:16,partly_n:12,clear_n:9};
+addEventListener('pointerdown',()=>{$('hint').classList.add('off');tapI=(tapI+1)%ORDER.length;const k=ORDER[tapI];
+  $('where').textContent='Preview · '+SKY[k].label;$('temp').textContent=TEMPS[k]+'°';blink(k);
+  clearTimeout(backT);const wasDemo=demoOn||!live;demoOn=false;backT=setTimeout(()=>{tapI=-1;if(live)showLive();else if(wasDemo){demoOn=true;demoI=ORDER.indexOf(k)}},6000)});
+
+function tick(){const d=new Date();$('time').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+tick();setInterval(tick,10000);
+draw(new Date().getHours()>=7&&new Date().getHours()<19?'clear_d':'clear_n');loop();
+setInterval(()=>{if(live&&tapI<0)start()},15*60*1000);
+start();
+}
+</script>
+</body>
+</html>
