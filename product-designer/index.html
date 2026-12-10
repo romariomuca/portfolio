@@ -253,6 +253,15 @@
   .sm li.sub::before{left:-27px;width:26px}
   .sm li i{font-style:normal;font-size:9.5px;font-weight:600;background:#1DD1A1;color:#fff;border-radius:99px;padding:2px 6px;margin-left:6px;vertical-align:1px}
   .sm li.x{color:#9A9A95;text-decoration:line-through;text-decoration-color:#FF5A5F}
+  .itg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gut)}
+  .itc{display:flex;flex-direction:column;gap:var(--gut)}
+  .itt{font-size:13px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .itc figure{margin:0;position:relative}
+  .itc img{width:100%;height:auto;display:block;background:#F1F1EE}
+  .itc figcaption{position:absolute;left:8px;top:8px;font-size:11px;font-weight:500;background:#141414;color:#fff;border-radius:99px;padding:4px 9px}
+  .itc figure:first-of-type figcaption{background:#fff;color:#141414}
+  .itc p{color:var(--mute);font-size:13px;line-height:1.32}
+  @media (max-width:820px){.itg{grid-template-columns:1fr 1fr;row-gap:40px}}
   .next{display:flex;justify-content:space-between;padding:26px 0 120px;border-top:1px solid var(--line);margin-top:120px;font-size:clamp(15px,1.2vw,19px)}
 
 
@@ -537,10 +546,10 @@ P.find(p=>p.id==='rtr').text=['It began in 2022 as a response to refugee arrival
 P.find(p=>p.id==='rtr').body=()=>`<div class="cs">
 <div class="sec"><div class="cw rv" style="margin-top:0"><img src="img/rtr-ba-home.webp" alt="Old app and redesign, home" loading="lazy"></div><div class="cw rv" style="margin-top:var(--gut)"><img src="img/rtr-hero.webp" alt="Riding the Rainbow redesign" loading="lazy"></div></div>
 
-${SEC('Process','Three phases: understand the old app, rebuild the structure, then design and prototype.','',PHASES([
+${SEC('Process','Three phases: understand the old app, rebuild the structure, then iterate with AI up to a tested prototype.','',PHASES([
  ['Analysis','What works, what breaks, for whom.',['Heuristic evaluation','User tests','Insights','Brief']],
- ['Redesign','A structure people can actually navigate.',['Card sorting','Tree testing','Wireframes']],
- ['Output','From wireframes to a testable app.',['Hi-fi UI','Final prototype',T('Validation test')]]]))}
+ ['Redesign','A structure people can actually navigate.',['Card sorting','Tree testing','AI iterations']],
+ ['Output','From AI drafts to a testable app.',['Hi-fi UI','Final prototype',T('Validation test')]]]))}
 
 ${SEC('UX research','Let’s roll back: how usable was the old app?',
  `<p>I started with a heuristic evaluation of the existing app, then ran usability tests with ${T('8')} participants: ${T('donors, people receiving help and two volunteers from partner NGOs')}.</p><p>Each session covered ${T('5')} key tasks, from ${T('donating an item')} to ${T('finding a volunteering event')}, with think-aloud, ${T('SEQ after each task and a final SUS')}.</p>`+
@@ -559,7 +568,7 @@ ${SEC('Information architecture','Rebuilding the structure before touching the U
  KV([['Card sorting',T('Open · 12 participants')],['Tree testing',T('10 users · 8 tasks · 87% success')]]),
  `<div class="cw rv">${SITEMAP()}</div>`)}
 
-${SEC('Iterations','From first sketch to final screen.','',EVO([['First wireframes'],['Low fidelity'],['Mid fidelity'],['Final design','img/rtr-p-home.webp']]))}
+${SEC('Iterations with AI','Designed with AI, decided by hand.',`<p>I didn’t start from wireframes. I gave Claude Design the old app, the research insights and the requirements, and iterated on a working prototype, one screen and one problem at a time.</p><p>Every round I checked the output against the requirements and fixed what the AI got wrong: hierarchy, copy, safety details. ${T('4 versions in about 3 weeks')}, from the first draft to the final prototype.</p>`,`<div class="cw rv"><div class="itg">`+[['home','Home','Offered and Needed split the board. Bigger photos with distance, one search for items, activities and events.'],['map','Map','Photo pins instead of round markers, same list toggle, more places in reach.'],['chat','Chat','“Messages” becomes “Chat”. The AI assistant gets suggested prompts to start from.'],['profile','Profile','Photo and impact first: posts, people helped, events joined. Points stay one tap away.']].map(([k,t,d])=>`<div class="itc"><span class="itt">${t}</span><figure><img src="img/rtr-it-v1-${k}.webp" alt="${t}, first AI draft" loading="lazy"><figcaption>First AI draft</figcaption></figure><figure><img src="img/rtr-it-final-${k}.webp" alt="${t}, final" loading="lazy"><figcaption>Final</figcaption></figure><p>${d}</p></div>`).join('')+`</div></div>`)}
 
 ${SEC('Final design','A hub that still feels simple.','',
  FEAT('img/rtr-ba-home.webp','Home, old vs new','Everything a neighbour can do, in one screen: give, ask, join an event.')+
