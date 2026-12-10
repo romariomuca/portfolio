@@ -189,7 +189,7 @@
   .reqs{display:grid;gap:0}
   .req{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
   .req i{font-style:normal;width:28px;height:28px;border:1px solid #3A3A3A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
-  .req h4{font-weight:600;font-size:15px}
+  .req h4{font-weight:600;font-size:15px;color:var(--fg)}
   .req p{color:var(--mute);font-size:13px;line-height:1.3;margin-top:3px}
   /* evolution band */
   .evo{grid-column:1/-1;margin-top:46px;background:#161616;padding:clamp(24px,4vw,60px)}
@@ -223,6 +223,36 @@
     .bars{height:200px}
   }
   @media (max-width:520px){.phases,.pains,.quotes,.two{grid-template-columns:1fr}}
+  /* sitemap, in the Riding the Rainbow app style */
+  @font-face{font-family:Poppins;src:url(fonts/poppins-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:Poppins;src:url(fonts/poppins-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+  @font-face{font-family:Poppins;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+  .smwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sm{min-width:900px;background:#F6F6F4;color:#141414;border-radius:22px;padding:28px 26px 30px;font-family:Poppins,var(--font);letter-spacing:0}
+  .sm+.sm{margin-top:var(--gut)}
+  .sm .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .sm .tag{display:inline-block;font-weight:600;font-size:13px;padding:7px 14px;border-radius:99px;background:#fff;box-shadow:0 1px 0 #ECECE8}
+  .sm.new .tag{background:#141414;color:#fff}
+  .sm .lg{font-size:12px;color:#6B6B67;display:flex;gap:14px;align-items:center}
+  .sm .lg i{display:inline-block;font-style:normal;font-size:10px;font-weight:600;background:#1DD1A1;color:#fff;border-radius:99px;padding:2px 7px;margin-right:4px}
+  .sm .root{display:flex;justify-content:center;gap:10px;align-items:center}
+  .sm .node{background:#fff;border-radius:16px;padding:10px 14px;font-size:13px;font-weight:500;box-shadow:0 1px 0 #ECECE8;white-space:nowrap}
+  .sm .node.r{background:#141414;color:#fff;font-weight:600}
+  .sm .node.pre{background:transparent;box-shadow:inset 0 0 0 1px #D9D9D4;color:#5E5E5A}
+  .sm .arr{color:#9A9A95;font-size:14px}
+  .sm .cols{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:12px;margin-top:34px;position:relative}
+  .sm .cols::before{content:"";position:absolute;top:-17px;left:10%;right:10%;border-top:1.5px solid #D9D9D4}
+  .sm .col{position:relative}
+  .sm .col::before{content:"";position:absolute;top:-17px;left:50%;height:17px;border-left:1.5px solid #D9D9D4}
+  .sm .tab{display:flex;align-items:center;gap:8px;justify-content:center;background:#fff;border-radius:18px;padding:11px 12px;font-weight:600;font-size:14px;box-shadow:0 1px 0 #ECECE8}
+  .sm .tab b{width:9px;height:9px;border-radius:50%;background:var(--c)}
+  .sm ul{list-style:none;margin:12px 0 0 14px;padding:0 0 0 12px;border-left:1.5px solid #D9D9D4;display:grid;gap:7px}
+  .sm li{position:relative;background:#fff;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.25;color:#141414}
+  .sm li::before{content:"";position:absolute;left:-13px;top:50%;width:12px;border-top:1.5px solid #D9D9D4}
+  .sm li.sub{margin-left:14px;background:transparent;box-shadow:inset 0 0 0 1px #E2E2DE;color:#5E5E5A}
+  .sm li.sub::before{left:-27px;width:26px}
+  .sm li i{font-style:normal;font-size:9.5px;font-weight:600;background:#1DD1A1;color:#fff;border-radius:99px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+  .sm li.x{color:#9A9A95;text-decoration:line-through;text-decoration-color:#FF5A5F}
   .next{display:flex;justify-content:space-between;padding:26px 0 120px;border-top:1px solid var(--line);margin-top:120px;font-size:clamp(15px,1.2vw,19px)}
 
 
@@ -483,6 +513,25 @@ const DD=(cols)=>`<div class="cm rv"><svg class="dd" viewBox="0 0 1000 330" role
   <g fill="#8A8A8A" font-family="Switzer,Helvetica,Arial" font-size="12">${cols.map(([n,items],i)=>{const cx=[130,370,630,870][i];return items.map((t,j)=>`<text x="${cx}" y="${170+j*17}" text-anchor="middle">${t}</text>`).join('')}).join('')}</g>
 </svg></div>`;
 
+
+/* sitemap: old app vs redesign */
+const SM=(title,isNew,pre,root,cols,legend)=>`<div class="sm${isNew?' new':''}"><div class="hd"><span class="tag">${title}</span><span class="lg">${legend}</span></div>
+ <div class="root">${pre?`<span class="node pre">${pre}</span><span class="arr">→&#xFE0E;</span>`:''}<span class="node r">${root}</span></div>
+ <div class="cols" style="--n:${cols.length}">${cols.map(([t,c,items])=>`<div class="col"><div class="tab" style="--c:${c}"><b></b>${t}</div><ul>${items.map(it=>{const sub=it.startsWith('>'),txt=sub?it.slice(1):it;const nw=txt.endsWith('*');return `<li class="${sub?'sub':''}">${nw?txt.slice(0,-1)+'<i>New</i>':txt}</li>`}).join('')}</ul></div>`).join('')}</div></div>`;
+const SITEMAP=()=>`<div class="smwrap">`+
+ SM('Old app',0,'Onboarding','Riding the Rainbow',[
+  ['Home','#FF9F43',['Object list','Categories','Object detail','>Contact donor','Publish an item','>Photos, details, confirm','Invite friends']],
+  ['Notifications','#FECA57',['All notifications','News from Riding the Rainbow']],
+  ['Search','#54A0FF',['Map of objects','Filter by category','Results']],
+  ['Messages','#1DD1A1',['Conversations','>Chat']],
+  ['Profile','#A55EEA',['Settings list','Leaderboard']]],'5 sections · objects only')+
+ SM('Redesign',1,'Onboarding','Riding the Rainbow',[
+  ['Home','#FF9F43',['Items · Activities · Events*','Offered / Needed*','Categories','Post detail','>Contact, mediated','Notifications (bell)']],
+  ['Map','#54A0FF',['Nearby posts','Filters and distance','List view*','Approximate locations*']],
+  ['Post','#FF5A5F',['Offer or ask*','Item, time and skills, event*','Weekly limit and moderation*']],
+  ['Chat','#1DD1A1',['AI assistant*','Conversations','Requests*']],
+  ['Profile','#A55EEA',['Rainbow points*','My posts','Saved*','Interests*','Settings','>Language, notifications, privacy','Help']]],'<span><i>New</i>new or rebuilt</span>')+`</div>`;
+
 /* ════ RIDING THE RAINBOW ════ */
 P.find(p=>p.id==='rtr').text=['It began in 2022 as a response to refugee arrivals, first by distributing bikes, then with an app that connects people who donate items with people who need them. Today it counts 3,400+ users and 1,200+ donations. I redesigned it end to end, from the audit of the old app to a tested prototype.'];
 P.find(p=>p.id==='rtr').body=()=>`<div class="cs">
@@ -503,13 +552,12 @@ ${SEC('Key findings',T('For most users, the app was a place to give away objects
  BARS([[T('5.6'),'Donate an item',80],[T('2.8'),'Find an event',40],[T('3.2'),'Understand points',46],[T('4.1'),'Contact a donor',59],[T('3.9'),'Post a need',56]],'Average SEQ per task, old app (1–7). '+T('Sample data'))+
  PAINS([['01','Scattered information','Help lives across many NGOs and channels. Nothing tells you where to start.'],['02','Helping = donating','The app only covered objects. Time, skills and needs had nowhere to go.'],['03','Points without meaning','Rainbow points existed, but nobody knew what they were for.'],['04','Events out of sight','Volunteering and events were hard to find, even for active users.']]))}
 
-${SEC('Requirements','How might we make helping a neighbour as easy as asking for help?','',
- `<div class="cm rv" style="margin-top:22px">${REQS([['More than objects','Post needs, share time and skills, not only items.'],['One place for everything','A shared events calendar where organisations publish in one spot.'],['Rewards that explain themselves','Rainbow points with clear rules and visible progress.'],['Safe by design','Approximate locations only, moderated requests, mediated contact.']])}</div>`)}
+${SEC('Requirements','How might we make helping a neighbour as easy as asking for help?',REQS([['More than objects','Post needs, share time and skills, not only items.'],['One place for everything','A shared events calendar where organisations publish in one spot.'],['Rewards that explain themselves','Rainbow points with clear rules and visible progress.'],['Safe by design','Approximate locations only, moderated requests, mediated contact.']]))}
 
 ${SEC('Information architecture','Rebuilding the structure before touching the UI.',
  `<p>With ${T('12')} participants in an open card sorting I regrouped ${T('34')} features into ${T('5')} sections. A tree test with ${T('10')} users then checked that people could find them: ${T('87% success')}.</p>`+
  KV([['Card sorting',T('Open · 12 participants')],['Tree testing',T('10 users · 8 tasks · 87% success')]]),
- `<div class="cm rv">${PH('Sitemap / albero di navigazione prima e dopo','16/8')}</div>`)}
+ `<div class="cw rv">${SITEMAP()}</div>`)}
 
 ${SEC('Iterations','From first sketch to final screen.','',EVO([['First wireframes'],['Low fidelity'],['Mid fidelity'],['Final design','img/rtr-p-home.webp']]))}
 
