@@ -486,15 +486,7 @@ const DD=(cols)=>`<div class="cm rv"><svg class="dd" viewBox="0 0 1000 330" role
 /* ════ RIDING THE RAINBOW ════ */
 P.find(p=>p.id==='rtr').text=['It began in 2022 as a response to refugee arrivals, first by distributing bikes, then with an app that connects people who donate items with people who need them. Today it counts 3,400+ users and 1,200+ donations. I redesigned it end to end, from the audit of the old app to a tested prototype.'];
 P.find(p=>p.id==='rtr').body=()=>`<div class="cs">
-${SEC('The problem','In Luxembourg the will to help is there. A single place to make it happen is not.',
- `<p>Information is scattered across many NGOs. Residents want to help but don’t know how, and volunteering and events are hard to find. The old app only covered one way of helping: donating objects.</p>`,
- `<div class="cw rv"><img src="img/rtr-ba-home.webp" alt="Old app and redesign, home" loading="lazy"></div>`,1)}
-
-${SEC('The solution','One hub for items, time, skills and events, with safety built in.',
- `<p>Alongside improved donations, map and notifications, I designed new features: posting needs (moderated, with a weekly limit), sharing time and skills, a shared events calendar for organisations, an AI assistant, and Rainbow points that finally explain themselves.</p><p><b>Result:</b> ${T('SUS from 58 to 81, task success from 64% to 92%')}</p>`,
- `<div class="cw rv"><img src="img/rtr-hero.webp" alt="Riding the Rainbow redesign" loading="lazy"></div>`)}
-
-${DIVE}
+<div class="sec"><div class="cw rv" style="margin-top:0"><img src="img/rtr-ba-home.webp" alt="Old app and redesign, home" loading="lazy"></div><div class="cw rv" style="margin-top:var(--gut)"><img src="img/rtr-hero.webp" alt="Riding the Rainbow redesign" loading="lazy"></div></div>
 
 ${SEC('Process','Three phases: understand the old app, rebuild the structure, then design and prototype.','',PHASES([
  ['Analysis','What works, what breaks, for whom.',['Heuristic evaluation','User tests','Insights','Brief']],
