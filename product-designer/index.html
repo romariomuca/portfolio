@@ -141,11 +141,11 @@
   .cs{margin-top:140px}
   .sec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--gut);padding-top:150px}
   .sec:first-child{padding-top:0}
-  .sec .lb{grid-column:3/11;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
-  .sec h2{grid-column:3/7;margin-top:22px;font-weight:600;font-size:clamp(22px,2.1vw,36px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
-  .sec.st h2{grid-column:3/11;font-size:clamp(24px,2.5vw,42px)}
-  .sec .bd{grid-column:7/11;margin-top:22px;color:var(--mute);font-size:clamp(14px,1.05vw,17px);line-height:1.32}
-  .sec.st .bd{grid-column:7/11}
+  .sec .lb{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
+  .sec h2{grid-column:1/5;margin-top:22px;font-weight:600;font-size:clamp(22px,2.1vw,36px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+  .sec.st h2{grid-column:5/-1;font-size:clamp(24px,2.5vw,42px)}
+  .sec .bd{grid-column:5/10;margin-top:22px;color:var(--mute);font-size:clamp(14px,1.05vw,17px);line-height:1.32}
+  .sec.st .bd{grid-column:5/10}
   .sec .bd p+p{margin-top:10px}
   .sec .bd b{color:var(--fg);font-weight:500}
   .kv{margin-top:22px;border-top:1px solid var(--line)}
@@ -155,7 +155,7 @@
   .btns a{border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-size:14px}
   .btns a:hover{border-color:var(--fg);opacity:1}
   .cw{grid-column:1/-1;margin-top:46px}
-  .cm{grid-column:3/11;margin-top:46px}
+  .cm{grid-column:1/-1;margin-top:46px}
   .cw img,.cm img,.cw video{width:100%;height:auto;display:block;background:var(--ph)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gut)}
   .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gut)}
@@ -201,8 +201,8 @@
   .evo img{width:100%;aspect-ratio:9/19;object-fit:cover;display:block;border-radius:6px}
   /* features */
   .feat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gut);margin-top:46px;align-items:start}
-  .feat .fi{grid-column:3/9}
-  .feat .ft{grid-column:9/11;padding-top:4px}
+  .feat .fi{grid-column:1/9}
+  .feat .ft{grid-column:9/12;padding-top:4px}
   .feat .ft h4{font-weight:600;font-size:16px}
   .feat .ft p{color:var(--mute);font-size:14px;line-height:1.32;margin-top:6px}
   .feat img{width:100%;height:auto;display:block;background:var(--ph)}
