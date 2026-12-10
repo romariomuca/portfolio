@@ -416,7 +416,7 @@
 
 <script>
 const P=[
- {id:'rtr',name:'Riding the Rainbow',disc:'UX/UI Designer · App Redesign',year:'2026',country:'Luxembourg',tag:'Neighbours helping neighbours, redesigned.',
+ {id:'rtr',name:'Riding the Rainbow',disc:'App Redesign',extra:'Role: UX/UI Designer, working with a developer',year:'2026',country:'Luxembourg',tag:'Neighbours helping neighbours, redesigned.',
   cover:'img/rtr-cover.webp',preview:['img/rtr-cover.webp','img/rtr-p-home.webp','img/rtr-p-map.webp','img/rtr-p-messages.webp'],url:'https://portfolio-iphone-eyephone.vercel.app',
   head:'Riding the Rainbow started as an app for donating pre-loved items. The goal of the redesign: turn it into Luxembourg’s solidarity hub, where neighbours share items, time, skills and events.',
   text:['It began in 2022 as a response to refugee arrivals, first by distributing bikes, then with an app that connects people who donate items with people who need them. Today it counts 3,400+ users and 1,200+ donations.',
@@ -482,11 +482,6 @@ const DD=(cols)=>`<div class="cm rv"><svg class="dd" viewBox="0 0 1000 330" role
 /* ════ RIDING THE RAINBOW ════ */
 P.find(p=>p.id==='rtr').text=['It began in 2022 as a response to refugee arrivals, first by distributing bikes, then with an app that connects people who donate items with people who need them. Today it counts 3,400+ users and 1,200+ donations. I redesigned it end to end, from the audit of the old app to a tested prototype.'];
 P.find(p=>p.id==='rtr').body=()=>`<div class="cs">
-${SEC('Overview','From a donation app to Luxembourg’s solidarity hub.',
- `<p>Riding the Rainbow asked for a redesign of its app. I audited the existing product, tested it with real users, rebuilt the information architecture and designed the new features, up to a clickable prototype you can compare with the old app.</p>`+
- KV([['Client','Riding the Rainbow asbl, Luxembourg'],['Timeframe',T('[XX settimane] · 2026')],['My role','UX research, information architecture, UI, prototyping'],['Team',T('[da solo? con chi?]')],['Tools',T('[Figma, Maze, …]')]])+
- `<div class="btns"><a href="https://portfolio-iphone-eyephone.vercel.app" target="_blank" rel="noopener">Try the prototype ↗&#xFE0E;</a></div>`)}
-
 ${SEC('The problem','In Luxembourg the will to help is there. A single place to make it happen is not.',
  `<p>Information is scattered across many NGOs. Residents want to help but don’t know how, and volunteering and events are hard to find. The old app only covered one way of helping: donating objects.</p>`,
  `<div class="cw rv"><img src="img/rtr-ba-home.webp" alt="Old app and redesign, home" loading="lazy"></div>`,1)}
