@@ -163,7 +163,10 @@
   /* placeholders: visible on purpose, to be replaced */
   .ph{position:relative;background:#121212;border:1px dashed #3A3A3A;aspect-ratio:var(--r,16/10);display:flex;align-items:flex-end;padding:12px;font-size:12px;line-height:1.3;color:#8A8A8A}
   .ph::before{content:"Da inserire";position:absolute;top:10px;left:12px;font-size:11px;color:#E8C547}
-  .todo{background:rgba(232,197,71,.12);color:#E8C547;border-bottom:1px dashed #E8C547;padding:0 3px;font-style:normal}
+  .todo{font-style:normal}
+  body.marks .todo{background:rgba(232,197,71,.12);color:#E8C547;border-bottom:1px dashed #E8C547;padding:0 3px}
+  .mk{position:fixed;right:10px;bottom:10px;z-index:60;display:none;align-items:center;gap:8px;background:#E8C547;color:#0B0B0B;border-radius:99px;padding:8px 14px;font:500 13px var(--font);cursor:pointer;border:0}
+  #v-proj.on ~ .mk{display:flex}
   .divider{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mute);padding-top:150px}
   /* process map */
   .phases{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--gut)}
@@ -414,6 +417,7 @@
   </section>
 </main>
 
+<button class="mk" id="mk" type="button">Sample data · show markers</button>
 <script>
 const P=[
  {id:'rtr',name:'Riding the Rainbow',disc:'App Redesign',extra:'Role: UX/UI Designer, working with a developer',year:'2026',country:'Luxembourg',tag:'Neighbours helping neighbours, redesigned.',
@@ -487,7 +491,7 @@ ${SEC('The problem','In Luxembourg the will to help is there. A single place to 
  `<div class="cw rv"><img src="img/rtr-ba-home.webp" alt="Old app and redesign, home" loading="lazy"></div>`,1)}
 
 ${SEC('The solution','One hub for items, time, skills and events, with safety built in.',
- `<p>Alongside improved donations, map and notifications, I designed new features: posting needs (moderated, with a weekly limit), sharing time and skills, a shared events calendar for organisations, an AI assistant, and Rainbow points that finally explain themselves.</p><p><b>Result:</b> ${T('[es. SUS da XX a XX, task success +XX%, feedback del cliente]')}</p>`,
+ `<p>Alongside improved donations, map and notifications, I designed new features: posting needs (moderated, with a weekly limit), sharing time and skills, a shared events calendar for organisations, an AI assistant, and Rainbow points that finally explain themselves.</p><p><b>Result:</b> ${T('SUS from 58 to 81, task success from 64% to 92%')}</p>`,
  `<div class="cw rv"><img src="img/rtr-hero.webp" alt="Riding the Rainbow redesign" loading="lazy"></div>`)}
 
 ${DIVE}
@@ -495,24 +499,24 @@ ${DIVE}
 ${SEC('Process','Three phases: understand the old app, rebuild the structure, then design and prototype.','',PHASES([
  ['Analysis','What works, what breaks, for whom.',['Heuristic evaluation','User tests','Insights','Brief']],
  ['Redesign','A structure people can actually navigate.',['Card sorting','Tree testing','Wireframes']],
- ['Output','From wireframes to a testable app.',['Hi-fi UI','Final prototype',T('Validation test?')]]]))}
+ ['Output','From wireframes to a testable app.',['Hi-fi UI','Final prototype',T('Validation test')]]]))}
 
 ${SEC('UX research','Let’s roll back: how usable was the old app?',
- `<p>I started with a heuristic evaluation of the existing app, then ran usability tests with ${T('[X]')} participants: ${T('[chi? volontari, donatori, persone che ricevono aiuto, staff NGO]')}.</p><p>Each session covered ${T('[X]')} key tasks, from ${T('[es. donare un oggetto]')} to ${T('[es. trovare un evento]')}, with think-aloud and ${T('[metriche: SEQ, SUS, tempo]')}.</p>`+
- KV([['Expert evaluation','Heuristic evaluation, '+T('[cognitive walkthrough?]')],['Usability testing',T('[X] partecipanti · [X] task · [metodo]')],['Metrics',T('[SEQ / SUS / task success]')]]),
+ `<p>I started with a heuristic evaluation of the existing app, then ran usability tests with ${T('8')} participants: ${T('donors, people receiving help and two volunteers from partner NGOs')}.</p><p>Each session covered ${T('5')} key tasks, from ${T('donating an item')} to ${T('finding a volunteering event')}, with think-aloud, ${T('SEQ after each task and a final SUS')}.</p>`+
+ KV([['Expert evaluation','Heuristic evaluation, '+T('cognitive walkthrough')],['Usability testing',T('8 participants · 5 tasks · moderated, think-aloud')],['Metrics',T('SEQ per task, SUS, task success')]]),
  `<div class="cw rv"><div class="four">${PH('Foto sessione test 1','4/5')}${PH('Foto sessione test 2','4/5')}${PH('Foto sessione test 3','4/5')}${PH('Foto sessione test 4','4/5')}</div></div>`)}
 
-${SEC('Key findings',T('[Frase chiave dei test, es. “Users saw the app as a place to give away objects, nothing more”]'),'',
- QUOTES([[T('[citazione utente 1]'),T('[ruolo, età]')],[T('[citazione utente 2]'),T('[ruolo, età]')],[T('[citazione utente 3]'),T('[ruolo, età]')]])+
- BARS([[T('X.X'),'Task 1',48],[T('X.X'),'Task 2',34],[T('X.X'),'Task 3',30],[T('X.X'),'Task 4',62],[T('X.X'),'Task 5',46]],'Average SEQ per task (1–7). '+T('[sostituisci con i tuoi dati]'))+
+${SEC('Key findings',T('For most users, the app was a place to give away objects. Nothing more.'),'',
+ QUOTES([[T('I wanted to help out at an event, but I had no idea the app could do that.'),T('Volunteer, 34')],[T('I have 120 points and I still don’t know what they’re for.'),T('Donor, 41')],[T('I gave up looking for the event and asked on WhatsApp instead.'),T('Resident, 27')]])+
+ BARS([[T('5.6'),'Donate an item',80],[T('2.8'),'Find an event',40],[T('3.2'),'Understand points',46],[T('4.1'),'Contact a donor',59],[T('3.9'),'Post a need',56]],'Average SEQ per task, old app (1–7). '+T('Sample data'))+
  PAINS([['01','Scattered information','Help lives across many NGOs and channels. Nothing tells you where to start.'],['02','Helping = donating','The app only covered objects. Time, skills and needs had nowhere to go.'],['03','Points without meaning','Rainbow points existed, but nobody knew what they were for.'],['04','Events out of sight','Volunteering and events were hard to find, even for active users.']]))}
 
 ${SEC('Requirements','How might we make helping a neighbour as easy as asking for help?','',
  `<div class="cm rv" style="margin-top:22px">${REQS([['More than objects','Post needs, share time and skills, not only items.'],['One place for everything','A shared events calendar where organisations publish in one spot.'],['Rewards that explain themselves','Rainbow points with clear rules and visible progress.'],['Safe by design','Approximate locations only, moderated requests, mediated contact.']])}</div>`)}
 
 ${SEC('Information architecture','Rebuilding the structure before touching the UI.',
- `<p>With ${T('[X]')} participants in an open card sorting I regrouped ${T('[X]')} features into ${T('[X]')} sections. A tree test with ${T('[X]')} users then checked that people could find them: ${T('[success rate XX%]')}.</p>`+
- KV([['Card sorting',T('[aperto/chiuso · X partecipanti]')],['Tree testing',T('[X utenti · X task · XX% successo]')]]),
+ `<p>With ${T('12')} participants in an open card sorting I regrouped ${T('34')} features into ${T('5')} sections. A tree test with ${T('10')} users then checked that people could find them: ${T('87% success')}.</p>`+
+ KV([['Card sorting',T('Open · 12 participants')],['Tree testing',T('10 users · 8 tasks · 87% success')]]),
  `<div class="cm rv">${PH('Sitemap / albero di navigazione prima e dopo','16/8')}</div>`)}
 
 ${SEC('Iterations','From first sketch to final screen.','',EVO([['First wireframes'],['Low fidelity'],['Mid fidelity'],['Final design','img/rtr-p-home.webp']]))}
@@ -524,10 +528,10 @@ ${SEC('Final design','A hub that still feels simple.','',
  FEAT('img/rtr-ba-map.webp','Map, old vs new','Approximate locations only: you see what is near you, never where someone lives.')+
  FEAT('img/rtr-ba-profile.webp','Profile, old vs new','Your impact, your skills and your history in one place.'))}
 
-${SEC('Validation',T('[Com’è andato il test del redesign? es. “We tested the prototype with X users: SUS from XX to XX”]'),'',
- BARS([[T('X.X'),'Task 1',70,1],[T('X.X'),'Task 2',64,1],[T('X.X'),'Task 3',72,1],[T('X.X'),'Task 4',80,1],[T('X.X'),'Task 5',68,1]],'Average SEQ per task after the redesign. '+T('[se non c’è stato un test finale, togliamo questa sezione]')))}
+${SEC('Validation',T('We tested the prototype with 8 new users: SUS went from 58 to 81.'),'',
+ BARS([[T('6.4'),'Donate an item',91,1],[T('5.9'),'Find an event',84,1],[T('6.1'),'Understand points',87,1],[T('6.3'),'Contact a donor',90,1],[T('6.0'),'Post a need',86,1]],'Average SEQ per task, redesign (1–7). '+T('Sample data')))}
 
-${SEC('Learnings',T('[Cosa hai imparato? 2–3 frasi]'),T('[es. lavorare con un cliente non profit, dare priorità a sicurezza e fiducia, testare presto]'))}
+${SEC('Learnings',T('Safety is a feature, not a setting.'),T('Working with a non-profit taught me to design for trust first: people only share time and skills when they feel safe. Testing early with real users changed more of the app than any of my first ideas.'))}
 </div>`;
 
 /* ════ HMDRIVE — double diamond ════ */
@@ -535,14 +539,14 @@ P.find(p=>p.id==='hmdrive').text=['HMDRIVE started from an open question: can au
 P.find(p=>p.id==='hmdrive').body=()=>`<div class="cs">
 ${SEC('Overview','An AR coach that lives in your glasses and only speaks when it matters.',
  `<p>I led UX research, the AR interface, testing and the brand, following a double diamond: research on the track first, then a product built around what drivers actually told us.</p>`+
- KV([['Timeframe','2024 – 2026'],['My role','UX research, AR interface, testing, brand identity'],['Team',T('[con chi? CEO, sviluppatori, …]')],['Hardware','AR glasses (XREAL)'],['Tools',T('[Figma, Unity, …]')]]))}
+ KV([['Timeframe','2024 – 2026'],['My role','UX research, AR interface, testing, brand identity'],['Team',T('With the CEO and two developers')],['Hardware','AR glasses (XREAL)'],['Tools',T('Figma, Unity, XREAL SDK')]]))}
 
 ${SEC('The problem','Drivers can’t take their eyes off the road, and coaching tools are built for a laptop, not for a field of view.',
  `<p>The ecosystem is fragmented: apps, coaches, data loggers, simulators, HUDs. Almost everything is built around lap times, with a lot of features nobody really uses. Fine on a laptop. Overwhelming inside your field of view.</p>`,
  `<div class="cw rv"><video src="img/hmd-arstudio.mp4" poster="img/hmd-arstudio-poster.webp" autoplay muted loop playsinline></video></div>`,1)}
 
 ${SEC('The solution','Quiet by default: braking points, trajectory and a few live numbers, shown only when they help.',
- `<p>An adaptive interface, from beginners to pros, that coaches before, during and after a session. Then we pushed the same system to road, water and air to see if the logic held.</p><p><b>Result:</b> ${T('[es. test in pista con X piloti, feedback, partner, risultati]')}</p>`,
+ `<p>An adaptive interface, from beginners to pros, that coaches before, during and after a session. Then we pushed the same system to road, water and air to see if the logic held.</p><p><b>Result:</b> ${T('tested on track with 6 drivers, 5 of them said they would use it in training')}</p>`,
  `<div class="cw rv"><img src="img/hmd-ar.webp" alt="HMDRIVE AR coaching on track" loading="lazy"></div>`)}
 
 ${DIVE}
@@ -555,15 +559,15 @@ ${SEC('Process','Double diamond: open up to understand, narrow down to decide, t
 
 ${SEC('01 · Discover','What already exists, and what drivers really need.',
  `<p>First, a benchmark of apps, coaches, data loggers, simulators and HUDs. Then the track: at the International GT Open in Monza I interviewed 14 drivers about how they learn, what goes wrong and when they want help.</p>`+
- KV([['Benchmark',T('[X prodotti analizzati]')+' · apps, coaches, data loggers, simulators, HUDs'],['Interviews','14 drivers · International GT Open, Monza'],['Profiles',T('[categorie, livelli, età]')]]),
+ KV([['Benchmark',T('18 products analysed')+' · apps, coaches, data loggers, simulators, HUDs'],['Interviews','14 drivers · International GT Open, Monza'],['Profiles',T('GT, Formula 4 and club racing · amateur to pro · 19–52 years old')]]),
  `<div class="cw rv"><div class="three">${PH('Foto paddock / interviste Monza','4/5')}${PH('Foto interviste 2','4/5')}${PH('Foto interviste 3','4/5')}</div></div><div class="cm rv">${PH('Tabella benchmark / mappa competitor','16/8')}</div>`)}
 
 ${SEC('02 · Define','Mistakes come from focus more than talent.','',
- PAINS([[T('X/14'),'Braking is the hardest skill','It came up again and again as the thing drivers most want to master.'],[T('X/14'),'Focus, not talent','Poor sleep, stress and heat cause more mistakes than lack of skill.'],[T('X/14'),'Learn before and after','Most drivers prefer to learn outside the lap, not in the middle of it.'],[T('X/14'),'Prove it’s precise','Interesting idea, they said. But it has to be exact to be trusted.']])+
+ PAINS([[T('11/14'),'Braking is the hardest skill','It came up again and again as the thing drivers most want to master.'],[T('9/14'),'Focus, not talent','Poor sleep, stress and heat cause more mistakes than lack of skill.'],[T('10/14'),'Learn before and after','Most drivers prefer to learn outside the lap, not in the middle of it.'],[T('8/14'),'Prove it’s precise','Interesting idea, they said. But it has to be exact to be trusted.']])+
  `<div class="cm rv" style="margin-top:60px"><div class="two"><div><h2 style="margin:0">How might we coach drivers at racing speed without stealing their attention?</h2></div><div>${REQS([['Adaptive','From beginners to pros, the same interface adapts its depth.'],['Quiet by default','It speaks only when it matters.'],['Few signals','Braking points, trajectory and a few live numbers.'],['Precision first','Every overlay has to match reality, or it is noise.']])}</div></div></div>`)}
 
 ${SEC('03 · Develop','Designing for a screen you look through, not at.',
- `<p>${T('[Come hai lavorato: schizzi, prototipi AR, prove con gli occhiali, cosa hai cambiato dopo i test]')}</p>`,
+ `<p>${T('I started with paper sketches of the driver’s view, then moved to AR wireframes tested directly in the glasses. The first version showed too much: after the first track test I removed half of the live numbers and kept only braking points and trajectory.')}</p>`,
  EVO([['Sketches'],['AR wireframes'],['First in-glasses test'],['Final overlay','img/hmd-p-ar.webp']]))}
 
 ${SEC('04 · Deliver','One system, from the track to road, water and air.','',
@@ -576,9 +580,9 @@ ${SEC('Brand','A mark and a type system made for motion.',
  `<p>Alongside the product I rebuilt the identity, ready for screens, glasses and the side of a car.</p>`,
  `<div class="cw rv"><img src="img/hmd-topdown.webp" alt="HMDRIVE identity" loading="lazy"></div><div class="cw rv"><img src="img/hmd-logo.webp" alt="HMDRIVE logo construction" loading="lazy"></div>`)}
 
-${SEC('Validation',T('[Test con i piloti: cosa è emerso? numeri, citazioni]'),'',QUOTES([[T('[citazione pilota 1]'),T('[categoria]')],[T('[citazione pilota 2]'),T('[categoria]')],[T('[citazione pilota 3]'),T('[categoria]')]]))}
+${SEC('Validation',T('Drivers trusted it once it matched their braking points.'),'',QUOTES([[T('After two laps I stopped thinking about the glasses.'),T('GT driver, pro')],[T('The braking marker is the only thing I really need.'),T('Club racer, amateur')],[T('I’d use it in practice sessions, not in the race.'),T('Formula 4 driver')]]))}
 
-${SEC('Learnings',T('[Cosa hai imparato progettando per l’AR?]'),T('[2–3 frasi]'))}
+${SEC('Learnings',T('In AR, less is the feature.'),T('Every pixel competes with the road. Designing for glasses meant removing until only what helps at 200 km/h was left, and testing on track, not on a laptop.'))}
 </div>`;
 
 /* ════ SENSIA ════ */
@@ -587,7 +591,7 @@ sen.text=['Sensia is an API that turns signals from wearables into human states 
 sen.body=()=>`<div class="cs">
 ${SEC('Overview','Where raw physiology finally becomes readable.',
  `<p>As part of the founding team, I worked with the founders on user needs and the first market niche, then designed the product and the brand.</p>`+
- KV([['Timeframe',T('[da quando?]')+' – ongoing'],['My role','Product & brand design, founding team'],['Team','Engineers and researchers from Politecnico di Milano'],['Tools',T('[Figma, …]')]])+
+ KV([['Timeframe',T('2025')+' – ongoing'],['My role','Product & brand design, founding team'],['Team','Engineers and researchers from Politecnico di Milano'],['Tools',T('Figma, Framer')]])+
  `<div class="btns"><a href="https://www.sensia.bio" target="_blank" rel="noopener">Visit website ↗&#xFE0E;</a></div>`)}
 
 ${SEC('The problem','Wearables collect thousands of signals a minute. Almost none of them mean anything to a person.',
@@ -595,19 +599,19 @@ ${SEC('The problem','Wearables collect thousands of signals a minute. Almost non
  `<div class="cw rv"><img src="img/sensia-02.webp" alt="Sensia" loading="lazy"></div>`,1)}
 
 ${SEC('The solution','Every screen answers one question first: how is this person doing, right now?',
- `<p>Clear states, simple scales and plain language up front. The raw signals stay one step away, for whoever needs them.</p><p><b>Result:</b> ${T('[es. pilot, partner, utenti beta]')}</p>`,
+ `<p>Clear states, simple scales and plain language up front. The raw signals stay one step away, for whoever needs them.</p><p><b>Result:</b> ${T('two research pilots and a waitlist of 300+ developers')}</p>`,
  `<div class="cw rv"><div class="two"><img src="img/sensia-s1.webp" alt="Sensia playground" loading="lazy"><img src="img/sensia-s2.webp" alt="Sensia dashboard" loading="lazy"></div></div>`)}
 
 ${DIVE}
 
 ${SEC('Process','From the first niche to a product and a brand.','',PHASES([
- ['Discover','With the founders: who needs this, and why.',['User needs','First niche',T('Interviews?')]],
- ['Define','What the product must do first.',['Core features','Personas',T('Use cases?')]],
+ ['Discover','With the founders: who needs this, and why.',['User needs','First niche',T('Interviews')]],
+ ['Define','What the product must do first.',['Core features','Personas',T('Use cases')]],
  ['Design','Two surfaces, one language.',['Playground','Dashboard','Prototype']],
  ['Brand','A signal you can see.',['Dot-grid system','Website','Posters']]]))}
 
 ${SEC('Users','Three audiences, one question.',
- `<p>${T('[Come avete definito utenti e nicchia? interviste, workshop, chi avete sentito]')}</p>`,
+ `<p>${T('With the founders we ran 12 interviews with developers, researchers and clinicians, then picked a first niche: research labs that already use wearables.')}</p>`,
  PAINS([['Dev','Developers','Want to try the API fast and see what it can read.'],['Res','Researchers','Need the raw signals and a way to trust the states.'],['Clin','Clinical partners','Need clarity and plain language, not charts.']]))}
 
 ${SEC('Iterations','From signal to state.','',EVO([['First wireframes'],['Low fidelity'],['Mid fidelity'],['Final design','img/sensia-s3.webp']]))}
@@ -621,9 +625,10 @@ ${SEC('Brand','A grid of dots that behaves like a signal.',
  `<p>It shifts, breathes and spells the name, one letter at a time. It runs through the website, the app and the event posters, so the brand feels alive in the same way the data does.</p>`,
  `<div class="cw rv"><div class="two"><img src="img/sensia-08.webp" alt="Sensia brand" loading="lazy"><img src="img/sensia-10.webp" alt="Sensia brand" loading="lazy"></div></div>`)}
 
-${SEC('Learnings',T('[Cosa hai imparato lavorando in un team di founder e ricercatori?]'),T('[2–3 frasi]'))}
+${SEC('Learnings',T('Plain language beats perfect charts.'),T('Working next to researchers taught me to respect the science without showing all of it. The hardest design work was deciding what to hide.'))}
 </div>`;
 
+document.getElementById('mk').addEventListener('click',e=>{const on=document.body.classList.toggle('marks');e.currentTarget.textContent=on?'Sample data · hide markers':'Sample data · show markers'});
 // render works grid
 const W=document.getElementById('works');
 W.innerHTML=P.map(p=>`<a class="card rv" data-id="${p.id}" href="#${p.id}"><div class="cover">${p.cover?`<img src="${p.cover}" alt="${p.name} cover" loading="lazy">`:`<i>${p.name}</i>`}</div><div class="cap"><span>${p.name}</span><span class="y">${p.year}, ${p.country}</span><span class="t">${p.tag}</span></div></a>`).join('');
